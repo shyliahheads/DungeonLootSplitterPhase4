@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A browser-based dungeon loot splitter that tracks treasure and divides its value among party members.">
+    <meta name="author" content="Shyliah Heads">
+    <title>Dungeon Loot Splitter</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Dungeon Loot Splitter</h1>
+        <p>Keep track of the treasures collected on your adventure and split the rewards.</p>
+    </header>
+
+    <main>
+        <section class="panel" aria-labelledby="party-heading">
+            <h2 id="party-heading">Party Setup</h2>
+            <div class="form-group">
+                <label for="partySize">Number of Party Members:</label>
+                <input type="number" id="partySize" min="1" step="1" required placeholder="Example: 4">
+            </div>
+            <p id="partyMessage" class="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="add-heading">
+            <h2 id="add-heading">Add Loot</h2>
+
+            <div class="form-group">
+                <label for="lootName">Loot Name:</label>
+                <input type="text" id="lootName" required placeholder="Example: Golden Crown">
+            </div>
+
+            <div class="form-group">
+                <label for="lootValue">Loot Value:</label>
+                <input type="number" id="lootValue" min="0" step="0.01" required placeholder="Example: 125.50">
+            </div>
+
+            <div class="form-group">
+                <label for="lootQuantity">Quantity:</label>
+                <input type="number" id="lootQuantity" min="1" step="1" required placeholder="Example: 2">
+            </div>
+
+            <button type="button" id="addLoot">Add Loot</button>
+            <p id="message" class="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="list-heading">
+            <h2 id="list-heading">Loot List</h2>
+
+            <p id="noLootMessage">No loot added.</p>
+
+            <div class="loot-table-wrapper">
+                <table id="lootTable" class="hidden">
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Value</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Remove</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lootRows"></tbody>
+                </table>
+            </div>
+
+            <p id="totalValue" class="total-value hidden">Total Loot: $0.00</p>
+        </section>
+
+        <section class="panel split-panel" aria-labelledby="split-heading">
+            <h2 id="split-heading">Split Loot</h2>
+
+            <p>Divide the collected treasure evenly among your party.</p>
+
+            <button type="button" id="splitLoot" disabled>Split Loot</button>
+            <button type="button" id="resetAll" class="reset-button">Reset All</button>
+
+            <p id="splitTotal" class="result-line hidden">Total Loot: $0.00</p>
+
+            <p id="lootPerMember" class="result-line hidden">Loot Per Party Member: $0.00</p>
+
+            <p id="splitMessage" class="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel reflection" aria-labelledby="logic-heading">
+            <h2 id="logic-heading">Logic Explanation</h2>
+
+            <p>
+                The shared <code>loot</code> array is the single source of truth for all loot items.
+                Each valid item is stored as a plain object with a name, value, and quantity.
+                Quantity records how many of that item were collected, so each item's contribution
+                to the total is its value multiplied by its quantity.
+            </p>
+
+            <p>
+                The <code>updateUI()</code> function uses a traditional indexed loop to calculate
+                the total from the array. It also rebuilds the Loot List, calculates the share for
+                each party member when the party size is valid, and controls which totals and
+                results are visible. The screen is always rendered from the current application state.
+            </p>
+
+            <p>
+                Phase 3 saves the current <code>loot</code> array and valid <code>partySize</code>
+                together in localStorage as JSON. <code>restoreState()</code> checks and validates
+                saved information when the page loads. <code>saveState()</code> runs after a valid
+                state change, while <code>updateUI()</code> remains responsible only for calculations
+                and rendering. Reset All clears the in-memory state and removes the saved item.
+            </p>
+
+            <figure class="flow-figure">
+                <img src="images/logic-flow.png"
+                     alt="Phase 2 logic flow diagram showing user actions, validation, changes to the shared loot array or party size, updateUI calculations and rendering, and the updated interface.">
+                <figcaption>Original Phase 2 logic-flow sketch.</figcaption>
+            </figure>
+        </section>
+    </main>
+
+    <footer>
+        <p>DEV 109 - Dungeon Loot Splitter: Phase 3</p>
+    </footer>
+</body>
+</html>
