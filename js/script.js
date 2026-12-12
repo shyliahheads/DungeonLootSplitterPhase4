@@ -1,11 +1,19 @@
-// Phase 3: store the application state under one localStorage key.
+
+// ==========================================
+// PHASE 3: LOCAL APPLICATION STATE
+// ==========================================
+
 const STORAGE_KEY = "lootSplitterState";
 
-// The in-memory state is the single source of truth while the page is open.
+// Phase 4: Student ID and external server address.
+const STUDENT_ID = "shyliahHeads";
+const SERVER_URL = "https://goldtop.hopto.org";
+
+// The in-memory state is the single source of truth.
 let loot = [];
 let partySize = 1;
 
-// Get each existing HTML element by its ID.
+// Get existing HTML elements by their IDs.
 const partySizeInput = document.getElementById("partySize");
 const partyMessage = document.getElementById("partyMessage");
 
@@ -26,6 +34,16 @@ const splitTotalDisplay = document.getElementById("splitTotal");
 const lootPerMemberDisplay = document.getElementById("lootPerMember");
 const splitMessage = document.getElementById("splitMessage");
 
+// Phase 4: Server interface elements.
+const syncServerButton = document.getElementById("syncServerBtn");
+const loadServerButton = document.getElementById("loadServerBtn");
+const serverMessage = document.getElementById("serverMessage");
+
+
+// ==========================================
+// PHASE 3: LOCAL STORAGE FUNCTIONS
+// ==========================================
+
 // Save the current valid state as one JSON object.
 function saveState() {
     const state = {
@@ -41,7 +59,6 @@ function saveState() {
 function restoreState() {
     const savedState = localStorage.getItem(STORAGE_KEY);
 
-    // A first visit has no saved state, so keep the default values.
     if (savedState === null) {
         partySizeInput.value = partySize;
         return;
@@ -50,7 +67,6 @@ function restoreState() {
     try {
         const parsedState = JSON.parse(savedState);
 
-        // The overall saved structure must be an object with a loot array.
         if (
             parsedState === null ||
             typeof parsedState !== "object" ||
@@ -63,7 +79,6 @@ function restoreState() {
             return;
         }
 
-        // Build a fresh array and keep only individually valid loot objects.
         const restoredLoot = [];
 
         for (let i = 0; i < parsedState.loot.length; i++) {
@@ -93,7 +108,6 @@ function restoreState() {
 
         loot = restoredLoot;
 
-        // Restore only a whole-number party size of at least one.
         if (
             Number.isInteger(parsedState.partySize) &&
             parsedState.partySize >= 1
@@ -106,14 +120,18 @@ function restoreState() {
         partySizeInput.value = partySize;
 
     } catch (error) {
-        // Malformed JSON returns the application to its default state.
         loot = [];
         partySize = 1;
         partySizeInput.value = partySize;
     }
 }
 
-// Add a validated item to the shared array, save it, then refresh the interface.
+
+// ==========================================
+// PHASE 3: LOOT FUNCTIONS
+// ==========================================
+
+// Add a validated item to the shared array.
 function addLoot() {
     const name = lootNameInput.value.trim();
     const valueText = lootValueInput.value;
@@ -121,7 +139,6 @@ function addLoot() {
     const value = Number(valueText);
     const quantity = Number(quantityText);
 
-    // Validate all fields before changing the application's state.
     if (name === "") {
         messageDisplay.textContent = "Please enter a loot name.";
         lootNameInput.focus();
@@ -129,18 +146,23 @@ function addLoot() {
     }
 
     if (valueText === "" || !Number.isFinite(value) || value < 0) {
-        messageDisplay.textContent = "Enter a valid loot value of zero or greater.";
+        messageDisplay.textContent =
+            "Enter a valid loot value of zero or greater.";
         lootValueInput.focus();
         return;
     }
 
-    if (quantityText === "" || !Number.isInteger(quantity) || quantity < 1) {
-        messageDisplay.textContent = "Enter a whole-number quantity of at least 1.";
+    if (
+        quantityText === "" ||
+        !Number.isInteger(quantity) ||
+        quantity < 1
+    ) {
+        messageDisplay.textContent =
+            "Enter a whole-number quantity of at least 1.";
         lootQuantityInput.focus();
         return;
     }
 
-    // Store related item information together in one plain object literal.
     const newLoot = {
         name: name,
         value: value,
@@ -149,7 +171,6 @@ function addLoot() {
 
     loot.push(newLoot);
 
-    // Clear the form after a successful addition.
     lootNameInput.value = "";
     lootValueInput.value = "";
     lootQuantityInput.value = "";
@@ -160,7 +181,7 @@ function addLoot() {
     lootNameInput.focus();
 }
 
-// Remove the selected item from the array, save the change, and render again.
+// Remove the selected item from the array.
 function removeLoot(index) {
     loot.splice(index, 1);
     messageDisplay.textContent = "Loot item removed.";
@@ -169,20 +190,20 @@ function removeLoot(index) {
     updateUI();
 }
 
-// Read the current state, calculate values, render rows, and control visibility.
-// This function does not read from or write to localStorage.
+
+// ==========================================
+// PHASE 3: UPDATE USER INTERFACE
+// ==========================================
+
 function updateUI() {
     let total = 0;
 
-    // Calculate the total currency value using value multiplied by quantity.
     for (let i = 0; i < loot.length; i++) {
         total += loot[i].value * loot[i].quantity;
     }
 
-    // Clear the previous rows so the table is rebuilt from the array.
     lootRows.textContent = "";
 
-    // Validate the visible party-size field for the current display.
     const partySizeText = partySizeInput.value;
     const visiblePartySize = Number(partySizeText);
 
@@ -200,7 +221,6 @@ function updateUI() {
             "Enter a whole number of party members (1 or greater).";
     }
 
-    // Decide whether the empty-state message or the table should appear.
     if (loot.length === 0) {
         noLootMessage.classList.remove("hidden");
         lootTable.classList.add("hidden");
@@ -209,12 +229,12 @@ function updateUI() {
         lootPerMemberDisplay.classList.add("hidden");
         splitLootButton.disabled = true;
         splitMessage.textContent = "";
+
     } else {
         noLootMessage.classList.add("hidden");
         lootTable.classList.remove("hidden");
         totalValueDisplay.classList.remove("hidden");
 
-        // Render each current item and attach its own Remove button.
         for (let i = 0; i < loot.length; i++) {
             const row = document.createElement("tr");
 
@@ -229,11 +249,14 @@ function updateUI() {
 
             const actionCell = document.createElement("td");
             const removeButton = document.createElement("button");
+
             removeButton.type = "button";
             removeButton.textContent = "Remove";
-            removeButton.setAttribute("aria-label", "Remove " + loot[i].name);
+            removeButton.setAttribute(
+                "aria-label",
+                "Remove " + loot[i].name
+            );
 
-            // Capture this row's index so the correct item is removed.
             removeButton.addEventListener("click", function () {
                 removeLoot(i);
             });
@@ -243,16 +266,18 @@ function updateUI() {
             row.appendChild(valueCell);
             row.appendChild(quantityCell);
             row.appendChild(actionCell);
+
             lootRows.appendChild(row);
         }
 
-        // The running total depends only on the loot array.
-        totalValueDisplay.textContent = "Total Loot: $" + total.toFixed(2);
+        totalValueDisplay.textContent =
+            "Total Loot: $" + total.toFixed(2);
 
         if (validPartySize) {
             const share = total / visiblePartySize;
 
-            splitTotalDisplay.textContent = "Total Loot: $" + total.toFixed(2);
+            splitTotalDisplay.textContent =
+                "Total Loot: $" + total.toFixed(2);
 
             lootPerMemberDisplay.textContent =
                 "Loot Per Party Member: $" + share.toFixed(2);
@@ -265,8 +290,8 @@ function updateUI() {
             splitMessage.textContent =
                 "The current total is divided evenly among " +
                 visiblePartySize + " party member(s).";
+
         } else {
-            // Keep the Loot List total visible, but hide invalid split results.
             splitTotalDisplay.classList.add("hidden");
             lootPerMemberDisplay.classList.add("hidden");
 
@@ -276,8 +301,11 @@ function updateUI() {
     }
 }
 
-// A valid party-size change updates state and storage.
-// An invalid visible value does not replace the last valid saved value.
+
+// ==========================================
+// PHASE 3: PARTY SIZE AND RESET FUNCTIONS
+// ==========================================
+
 function handlePartySizeInput() {
     const enteredText = partySizeInput.value;
     const enteredPartySize = Number(enteredText);
@@ -295,7 +323,6 @@ function handlePartySizeInput() {
     updateUI();
 }
 
-// Reset both in-memory state and the saved state.
 function resetAll() {
     loot = [];
     partySize = 1;
@@ -307,12 +334,209 @@ function resetAll() {
     updateUI();
 }
 
-// Register all application events in this external JavaScript file.
+
+// ==========================================
+// PHASE 4: SERVER VALIDATION
+// ==========================================
+
+// Validate one loot item received from the server.
+function isValidServerLootItem(item) {
+    return (
+        item !== null &&
+        typeof item === "object" &&
+        !Array.isArray(item) &&
+        typeof item.name === "string" &&
+        item.name.trim() !== "" &&
+        typeof item.value === "number" &&
+        Number.isFinite(item.value) &&
+        item.value >= 0 &&
+        Number.isInteger(item.quantity) &&
+        item.quantity >= 1
+    );
+}
+
+// Validate the complete server state before using it.
+function isValidServerState(state) {
+    return (
+        state !== null &&
+        typeof state === "object" &&
+        !Array.isArray(state) &&
+        Array.isArray(state.loot) &&
+        Number.isInteger(state.partySize) &&
+        state.partySize >= 1 &&
+        state.loot.every(isValidServerLootItem)
+    );
+}
+
+// Display success and error messages.
+function showServerMessage(message, isError = false) {
+    serverMessage.textContent = message;
+
+    if (isError) {
+        serverMessage.style.color = "red";
+    } else {
+        serverMessage.style.color = "green";
+    }
+}
+
+
+// ==========================================
+// PHASE 4: SYNC TO SERVER
+// ==========================================
+
+async function syncToServer() {
+    try {
+        showServerMessage("Syncing your data...");
+
+        // Package the current application state.
+        const serverData = {
+            studentId: STUDENT_ID,
+            state: {
+                loot: loot,
+                partySize: partySize
+            }
+        };
+
+        // Send the state to the external server.
+        const response = await fetch(
+            `${SERVER_URL}/save/${STUDENT_ID}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(serverData)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Server returned status " + response.status);
+        }
+
+        const result = await response.json();
+
+        // Confirm the server successfully saved the data.
+        if (
+            result.status !== "saved" ||
+            result.studentId !== STUDENT_ID
+        ) {
+            throw new Error("Server did not confirm the save.");
+        }
+
+        showServerMessage("Successfully synced to the server!");
+
+    } catch (error) {
+        console.error("Server sync error:", error);
+
+        showServerMessage(
+            "Sync failed. Please check your connection and try again.",
+            true
+        );
+    }
+}
+
+
+// ==========================================
+// PHASE 4: LOAD FROM SERVER
+// ==========================================
+
+async function loadFromServer() {
+    try {
+        showServerMessage("Loading data from server...");
+
+        // Request the saved state from the external server.
+        const response = await fetch(
+            `${SERVER_URL}/load/${STUDENT_ID}`,
+            {
+                method: "GET"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Server returned status " + response.status);
+        }
+
+        const result = await response.json();
+
+        // Verify the returned student ID.
+        if (
+            result === null ||
+            typeof result !== "object" ||
+            Array.isArray(result) ||
+            result.studentId !== STUDENT_ID
+        ) {
+            throw new Error("Student ID does not match.");
+        }
+
+        // Handle a server response with no saved information.
+        if (result.status === "empty") {
+            showServerMessage(
+                "No saved data was found on the server.",
+                true
+            );
+            return;
+        }
+
+        if (result.status !== "loaded") {
+            throw new Error("Unexpected server response.");
+        }
+
+        // Validate everything before changing the application state.
+        if (!isValidServerState(result.state)) {
+            throw new Error("The server returned invalid data.");
+        }
+
+        // Only now is it safe to replace the current application state.
+        loot = result.state.loot.map(function (item) {
+            return {
+                name: item.name.trim(),
+                value: item.value,
+                quantity: item.quantity
+            };
+        });
+
+        partySize = result.state.partySize;
+
+        // Update the visible party-size input.
+        partySizeInput.value = partySize;
+
+        // Save the loaded state locally and refresh the interface.
+        saveState();
+        updateUI();
+
+        showServerMessage("Successfully loaded data from the server!");
+
+    } catch (error) {
+        console.error("Server load error:", error);
+
+        showServerMessage(
+            "Load failed. Your current application data was not changed.",
+            true
+        );
+    }
+}
+
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
+
+// Existing Phase 3 application events.
 addLootButton.addEventListener("click", addLoot);
 partySizeInput.addEventListener("input", handlePartySizeInput);
 splitLootButton.addEventListener("click", updateUI);
 resetAllButton.addEventListener("click", resetAll);
 
-// Page-load lifecycle: restore saved state before the first interface render.
+// New Phase 4 server events.
+syncServerButton.addEventListener("click", syncToServer);
+loadServerButton.addEventListener("click", loadFromServer);
+
+
+// ==========================================
+// PAGE LOAD
+// ==========================================
+
+// Restore local data before the first interface render.
+// Server data is NOT loaded automatically.
 restoreState();
 updateUI();
