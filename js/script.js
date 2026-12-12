@@ -395,7 +395,11 @@ async function syncToServer() {
 
         const result = await response.json();
 
+        // Verify the server acknowledgment before displaying success.
         if (
+            result === null ||
+            typeof result !== "object" ||
+            Array.isArray(result) ||
             result.status !== "saved" ||
             result.studentId !== STUDENT_ID
         ) {
@@ -447,8 +451,7 @@ async function loadFromServer() {
 
         if (result.status === "empty") {
             showServerMessage(
-                "No saved information was found on the server.",
-                true
+                "No saved information was found on the server."
             );
             return;
         }
