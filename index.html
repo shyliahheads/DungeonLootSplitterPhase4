@@ -16,16 +16,28 @@
     </header>
 
     <main>
-        <section class="panel" aria-labelledby="party-heading">
-            <h2 id="party-heading">Party Setup</h2>
-            <div class="form-group">
-                <label for="partySize">Number of Party Members:</label>
-                <input type="number" id="partySize" min="1" step="1" required placeholder="Example: 4">
-            </div>
-            <p id="partyMessage" class="message" role="status" aria-live="polite"></p>
-        </section>
+       
+<!-- Phase 4: External Server Synchronization -->
+<section class="panel" aria-labelledby="server-heading">
+    <h2 id="server-heading">Server Synchronization</h2>
 
-        <section class="panel" aria-labelledby="add-heading">
+    <p>
+        Save your current Dungeon Loot Splitter data to the external
+        server or retrieve previously saved data.
+    </p>
+
+    <button type="button" id="syncServerBtn">
+        Sync to Server
+    </button>
+
+    <button type="button" id="loadServerBtn">
+        Load from Server
+    </button>
+
+    <p id="serverMessage" class="message"
+       role="status" aria-live="polite"></p>
+</section>
+
             <h2 id="add-heading">Add Loot</h2>
 
             <div class="form-group">
@@ -118,7 +130,7 @@
     </main>
 
     <footer>
-        <p>DEV 109 - Dungeon Loot Splitter: Phase 3</p>
+       <p>DEV 109 - Dungeon Loot Splitter: Phase 4</p>
     </footer>
 </body>
 </html>
